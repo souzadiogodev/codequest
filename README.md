@@ -9,6 +9,22 @@ O estudo acontece em uma conversa com a IA. O CodeQuest guarda a trilha, o que j
 conceito e quando revisar. Antes de ensinar, a IA consulta esse mapa; depois, registra o resultado.
 É um projeto pessoal, em uso no meu próprio estudo.
 
+## Telas
+
+Imagens com dados fictícios.
+
+**Mapa do conhecimento**: o que revisar hoje e a situação de cada conceito.
+
+![Mapa do conhecimento: revisões de hoje e módulos com a contagem de conceitos por situação](docs/imagens/mapa.png)
+
+**Painel**: nível, XP, streak, atividade dos últimos 30 dias e radar por módulo.
+
+![Painel com nível, XP, gold, streak, atividade e radar de habilidades](docs/imagens/painel.png)
+
+**Árvore de habilidades**: módulos da trilha, nível de cada tópico e boss.
+
+![Árvore de habilidades com os módulos e o nível de cada tópico](docs/imagens/arvore.png)
+
 ## Tecnologias
 
 | Área | O que usa |
