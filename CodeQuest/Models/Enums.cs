@@ -61,6 +61,22 @@ public enum StatusModulo
     Concluido
 }
 
+/// <summary>Quanto o player sabe de um conceito.</summary>
+public enum SituacaoConceito
+{
+    NaoPegou,
+    Parcial,
+    Domina
+}
+
+/// <summary>O que o player mostrou ao estudar ou revisar um conceito.</summary>
+public enum ResultadoEstudo
+{
+    NaoPegou,
+    ComAjuda,
+    Sozinho
+}
+
 // Não está na lista original de enums, mas a tabela Projeto usa os mesmos valores como TEXT.
 public enum StatusProjeto
 {

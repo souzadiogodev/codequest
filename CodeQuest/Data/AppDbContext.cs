@@ -30,6 +30,10 @@ public class AppDbContext : DbContext
     public DbSet<Duvida> Duvidas => Set<Duvida>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<Conceito> Conceitos => Set<Conceito>();
+    public DbSet<RegistroEstudo> RegistrosEstudo => Set<RegistroEstudo>();
+    public DbSet<Aula> Aulas => Set<Aula>();
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);
@@ -88,6 +92,16 @@ public class AppDbContext : DbContext
             .HasOne(p => p.Usuario).WithOne(u => u.Player)
             .HasForeignKey<Player>(p => p.UsuarioId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // ---- Mapa: um conceito por player + tópico + nome (sem diferenciar maiúsculas) ----
+        model.Entity<Conceito>().HasIndex(c => new { c.PlayerId, c.TopicoId, c.NomeNormalizado }).IsUnique();
+        model.Entity<Conceito>()
+            .HasOne(c => c.Topico).WithMany()
+            .HasForeignKey(c => c.TopicoId).OnDelete(DeleteBehavior.Restrict);
+
+        // ---- Aula: número único e só uma aberta por player ----
+        model.Entity<Aula>().HasIndex(a => new { a.PlayerId, a.Numero }).IsUnique();
+        model.Entity<Aula>().HasIndex(a => a.PlayerId).IsUnique().HasFilter("\"EncerradaEm\" IS NULL");
 
         // ---- Regras de valor ----
         model.Entity<ItemLoja>().Property(i => i.Ativo).HasDefaultValue(true);

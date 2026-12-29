@@ -43,6 +43,9 @@ public sealed class TopicoService : ITopicoService
         if (modulo is null)
             return Resultado.Falha<Topico>("Módulo não encontrado.");
 
+        if (await ErroNomeRepetidoAsync(modulo.Id, dados.Nome, ct) is { } repetido)
+            return Resultado.Falha<Topico>(repetido);
+
         // Entra no fim do módulo e fora do currículo, para o seeder não arquivar no próximo boot.
         var ultimaOrdem = await _db.Topicos.Where(t => t.ModuloId == modulo.Id).MaxAsync(t => (int?)t.Ordem, ct) ?? 0;
         var topico = new Topico
@@ -67,6 +70,11 @@ public sealed class TopicoService : ITopicoService
         if (topico is null)
             return Resultado.Falha<Topico>("Tópico não encontrado.");
 
+        // Só confere quando o nome muda, para dar para editar a prioridade de um repetido antigo.
+        if (!MesmoNome(topico.Nome, dados.Nome)
+            && await ErroNomeRepetidoAsync(moduloId, dados.Nome, ct) is { } repetido)
+            return Resultado.Falha<Topico>(repetido);
+
         topico.Nome = dados.Nome.Trim();
         topico.Prioridade = dados.Prioridade;
         await _db.SaveChangesAsync(ct);
@@ -84,6 +92,21 @@ public sealed class TopicoService : ITopicoService
         await _db.SaveChangesAsync(ct);
         return Resultado.Ok(topico);
     }
+
+    /// <summary>O mapa acha o tópico pelo nome, então dois iguais no módulo deixariam ambos inacessíveis.</summary>
+    private async Task<string?> ErroNomeRepetidoAsync(int moduloId, string nome, CancellationToken ct)
+    {
+        var topicos = await _db.Topicos.Where(t => t.ModuloId == moduloId).ToListAsync(ct);
+        return topicos.FirstOrDefault(t => MesmoNome(t.Nome, nome)) switch
+        {
+            null => null,
+            { Arquivado: true } t => $"\"{t.Nome}\" já existe neste módulo, mas está arquivado. Desarquive em \"Gerenciar tópicos\".",
+            var t => $"\"{t.Nome}\" já existe neste módulo.",
+        };
+    }
+
+    private static bool MesmoNome(string a, string b) =>
+        string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private static string? Validar(DadosTopico dados)
     {

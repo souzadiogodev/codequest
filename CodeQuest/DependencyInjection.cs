@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IBossService, BossService>();
         services.AddScoped<ITopicoService, TopicoService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IMapaService, MapaService>();
 
         // IA (Gemini) — chave em Gemini:ApiKey (user secrets/env, RNF02). Sem timeout no HttpClient
         // de propósito: o dele cobriria a leitura do corpo inteiro e matava geração longa no meio.

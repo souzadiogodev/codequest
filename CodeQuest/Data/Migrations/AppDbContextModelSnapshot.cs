@@ -22,6 +22,38 @@ namespace CodeQuest.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CodeQuest.Models.Aula", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AbertaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EncerradaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .IsUnique()
+                        .HasFilter("\"EncerradaEm\" IS NULL");
+
+                    b.HasIndex("PlayerId", "Numero")
+                        .IsUnique();
+
+                    b.ToTable("Aulas");
+                });
+
             modelBuilder.Entity("CodeQuest.Models.CompraLoja", b =>
                 {
                     b.Property<int>("Id")
@@ -49,6 +81,59 @@ namespace CodeQuest.Data.Migrations
                     b.HasIndex("PlayerId");
 
                     b.ToTable("ComprasLoja");
+                });
+
+            modelBuilder.Entity("CodeQuest.Models.Conceito", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Entendeu")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Faltou")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NomeNormalizado")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("PrimeiroAcertoEm")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("RevisarEm")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Situacao")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TopicoId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicoId");
+
+                    b.HasIndex("PlayerId", "TopicoId", "NomeNormalizado")
+                        .IsUnique();
+
+                    b.ToTable("Conceitos");
                 });
 
             modelBuilder.Entity("CodeQuest.Models.Duvida", b =>
@@ -375,6 +460,48 @@ namespace CodeQuest.Data.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("CodeQuest.Models.RegistroEstudo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AulaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ConceitoId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Entendeu")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Faltou")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Resposta")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Resultado")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AulaId");
+
+                    b.HasIndex("ConceitoId");
+
+                    b.ToTable("RegistrosEstudo");
+                });
+
             modelBuilder.Entity("CodeQuest.Models.Revisao", b =>
                 {
                     b.Property<int>("Id")
@@ -605,6 +732,17 @@ namespace CodeQuest.Data.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("CodeQuest.Models.Aula", b =>
+                {
+                    b.HasOne("CodeQuest.Models.Player", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("CodeQuest.Models.CompraLoja", b =>
                 {
                     b.HasOne("CodeQuest.Models.ItemLoja", "ItemLoja")
@@ -622,6 +760,25 @@ namespace CodeQuest.Data.Migrations
                     b.Navigation("ItemLoja");
 
                     b.Navigation("Player");
+                });
+
+            modelBuilder.Entity("CodeQuest.Models.Conceito", b =>
+                {
+                    b.HasOne("CodeQuest.Models.Player", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Models.Topico", "Topico")
+                        .WithMany()
+                        .HasForeignKey("TopicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+
+                    b.Navigation("Topico");
                 });
 
             modelBuilder.Entity("CodeQuest.Models.Duvida", b =>
@@ -729,6 +886,25 @@ namespace CodeQuest.Data.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("CodeQuest.Models.RegistroEstudo", b =>
+                {
+                    b.HasOne("CodeQuest.Models.Aula", "Aula")
+                        .WithMany()
+                        .HasForeignKey("AulaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Models.Conceito", "Conceito")
+                        .WithMany("Registros")
+                        .HasForeignKey("ConceitoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Aula");
+
+                    b.Navigation("Conceito");
+                });
+
             modelBuilder.Entity("CodeQuest.Models.Revisao", b =>
                 {
                     b.HasOne("CodeQuest.Models.Tentativa", "Tentativa")
@@ -799,6 +975,11 @@ namespace CodeQuest.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Modulo");
+                });
+
+            modelBuilder.Entity("CodeQuest.Models.Conceito", b =>
+                {
+                    b.Navigation("Registros");
                 });
 
             modelBuilder.Entity("CodeQuest.Models.Exercicio", b =>
