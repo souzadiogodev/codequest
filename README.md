@@ -52,10 +52,7 @@ A API e o servidor MCP são duas entradas para os mesmos serviços: a regra exis
 
 ## Como a IA foi organizada
 
-```mermaid
-flowchart LR
-    A["iniciar_aula"] --> B["ler_material"] --> C["registrar_conceito"] --> D["encerrar_aula"]
-```
+Ciclo de uma aula: `iniciar_aula` → `ler_material` → `registrar_conceito` → `encerrar_aula`.
 
 - **Memória fora do chat**: o mapa fica no banco; a ficha do aluno e o diário de cada aula, em arquivos.
   Uma conversa nova continua de onde a anterior parou.
