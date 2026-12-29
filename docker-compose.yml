@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:17
     container_name: codequest-db
+    # Volta sozinho quando o Docker abre: o servidor MCP só precisa do banco.
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

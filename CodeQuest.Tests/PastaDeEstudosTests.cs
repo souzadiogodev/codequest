@@ -53,7 +53,34 @@ public sealed class PastaDeEstudosTests : IDisposable
 
         Assert.Equal("diário", File.ReadAllText(Caminho("diarios/aula-003.md")));
         Assert.Equal("nova", File.ReadAllText(Caminho("ficha.md")));
-        Assert.Equal(["aula-003.md", "ficha.md"], Arquivos());
+        Assert.Equal("antiga", File.ReadAllText(Caminho("fichas/aula-003.md")));
+        Assert.Equal(["aula-003.md", "aula-003.md", "ficha.md"], Arquivos());
+    }
+
+    [Fact]
+    public void FichaAnterior_RepetirOFechamentoNaoPerdeAOriginal()
+    {
+        void Fechar(string ficha) { using var f = _pasta.GravarFechamento(3, "diário", ficha); f.Confirmar(); }
+
+        Fechar("nova");
+        Fechar("nova"); // mesma chamada repetida
+        Assert.Equal("antiga", File.ReadAllText(Caminho("fichas/aula-003.md")));
+        Assert.Single(Directory.GetFiles(Caminho("fichas")));
+
+        Fechar("outra"); // repetida com outro texto: a intermediária também fica
+        Assert.Equal("antiga", File.ReadAllText(Caminho("fichas/aula-003.md")));
+        Assert.Equal("nova", File.ReadAllText(Caminho("fichas/aula-003.anterior.md")));
+        Assert.Equal("outra", File.ReadAllText(Caminho("ficha.md")));
+    }
+
+    [Fact]
+    public void Fechamento_SemFichaAinda_GravaSemGuardar()
+    {
+        File.Delete(Caminho("ficha.md"));
+
+        using (var f = _pasta.GravarFechamento(1, "diário", "primeira")) f.Confirmar();
+
+        Assert.Equal(["aula-001.md", "ficha.md"], Arquivos());
     }
 
     [Fact]
@@ -78,7 +105,7 @@ public sealed class PastaDeEstudosTests : IDisposable
         Assert.Equal("terceiro", File.ReadAllText(Caminho("diarios/aula-002.md")));
         Assert.Equal("# Aula 002\nSituação: fechada\n", File.ReadAllText(Caminho("diarios/aula-002.anterior.md")));
         Assert.Equal("outro", File.ReadAllText(Caminho("diarios/aula-002.anterior-2.md")));
-        Assert.Equal(5, Arquivos().Length); // repetir o mesmo texto não criou cópia
+        Assert.Equal(5, Directory.GetFiles(_raiz).Length + Directory.GetFiles(Caminho("diarios")).Length); // repetir o mesmo texto não criou cópia
         Assert.Equal(2, _pasta.UltimoDiario()!.Numero);
     }
 

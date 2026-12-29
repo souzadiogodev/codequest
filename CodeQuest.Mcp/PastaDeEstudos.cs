@@ -25,6 +25,9 @@ public sealed partial class PastaDeEstudos(string raiz)
 
     public string LerFicha() => Ler(Ficha);
 
+    /// <param name="arquivo">Nome já conferido por <see cref="MaterialDeAula.Achar"/>.</param>
+    public string LerMaterial(string arquivo) => Ler(Path.Combine("material", arquivo));
+
     public Diario? UltimoDiario()
     {
         var pasta = Resolver("diarios");
@@ -40,7 +43,7 @@ public sealed partial class PastaDeEstudos(string raiz)
     }
 
     /// <summary>
-    /// Grava o diário da aula e a ficha. Se <see cref="Fechamento.Confirmar"/> não for chamado, o
+    /// Grava o diário da aula e a ficha, guardando a ficha anterior em <c>fichas/aula-NNN.md</c>. Se <see cref="Fechamento.Confirmar"/> não for chamado, o
     /// descarte devolve tudo ao que era. Só chame com a aula aberta no banco. Se já houver um diário
     /// fechado com esse número, ele vira cópia (<c>aula-NNN.anterior.md</c>): recusar prenderia a aula aberta.
     /// </summary>
@@ -49,10 +52,13 @@ public sealed partial class PastaDeEstudos(string raiz)
         var caminhoDiario = Resolver(Path.Combine("diarios", $"aula-{numero:D3}.md"));
         Directory.CreateDirectory(Path.GetDirectoryName(caminhoDiario)!);
         var copia = PrecisaDeCopia(caminhoDiario, diario) ? NomeLivreParaCopia(caminhoDiario) : null;
-        var fechamento = new Fechamento(copia, [caminhoDiario, Resolver(Ficha), .. copia is null ? Array.Empty<string>() : [copia]]);
+        var fichaGuardada = OndeGuardarFicha(numero, ficha);
+        var fechamento = new Fechamento(copia,
+            new[] { caminhoDiario, Resolver(Ficha), copia, fichaGuardada }.OfType<string>().ToArray());
         try
         {
             if (copia is not null) File.Copy(caminhoDiario, copia);
+            if (fichaGuardada is not null) File.Copy(Resolver(Ficha), fichaGuardada);
             Trocar(caminhoDiario, diario);
             Trocar(Resolver(Ficha), ficha);
             return fechamento;
@@ -62,6 +68,22 @@ public sealed partial class PastaDeEstudos(string raiz)
             fechamento.Dispose();
             throw;
         }
+    }
+
+    /// <summary>
+    /// Onde guardar a ficha atual, ou null se não precisa. Quando o fechamento é repetido, a atual já é a
+    /// nova: a anterior de verdade está guardada e não pode ser sobrescrita.
+    /// </summary>
+    private string? OndeGuardarFicha(int numero, string nova)
+    {
+        if (!File.Exists(Resolver(Ficha))) return null;
+
+        var caminho = Resolver(Path.Combine("fichas", $"aula-{numero:D3}.md"));
+        Directory.CreateDirectory(Path.GetDirectoryName(caminho)!);
+        if (!File.Exists(caminho)) return caminho;
+
+        var atual = LerFicha();
+        return atual == nova || atual == File.ReadAllText(caminho) ? null : NomeLivreParaCopia(caminho);
     }
 
     /// <summary>Diário aberto é rascunho desta aula, e texto igual é repetição da mesma chamada.</summary>

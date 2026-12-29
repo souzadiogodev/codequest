@@ -99,13 +99,13 @@ public sealed class McpTests : IAsyncLifetime
     };
 
     [Fact]
-    public async Task ListaAs5Ferramentas_ComDescricaoEInstrucaoCurta()
+    public async Task ListaAs6Ferramentas_ComDescricaoEInstrucaoCurta()
     {
         var cliente = await ConectarAsync();
 
         var ferramentas = await cliente.ListToolsAsync();
 
-        Assert.Equal(["ajustar_trilha", "encerrar_aula", "iniciar_aula", "registrar_conceito", "ver_mapa"],
+        Assert.Equal(["ajustar_trilha", "encerrar_aula", "iniciar_aula", "ler_material", "registrar_conceito", "ver_mapa"],
             ferramentas.Select(f => f.Name).Order());
         Assert.All(ferramentas, f => Assert.Contains("Use ", f.Description));
         Assert.Contains("iniciar_aula", cliente.ServerInstructions);
@@ -125,7 +125,8 @@ public sealed class McpTests : IAsyncLifetime
         var segunda = await OkAsync("iniciar_aula");
 
         foreach (var trecho in new[] { "# Aula 8", "ROTEIRO DO PROFESSOR", "FICHA ANTIGA", "DIARIO SETE",
-            "Próximo: Tipos por valor e por referência", "Próximo de IA (uma aula por semana): Como um LLM funciona" })
+            "Próximo: Tipos por valor e por referência", "Próximo de IA (uma aula por semana): Como um LLM funciona",
+            "- Testes: PANET.AulaTeorica8.md; PANET.AulaPratica6.md" })
             Assert.Contains(trecho, primeira);
         Assert.DoesNotContain("já estava aberta", primeira);
         Assert.Contains("# Aula 8", segunda);
@@ -145,6 +146,34 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Contains("ROLLBACK no CATCH: não pegou", mapa);
         Assert.Contains("Faltou: achou que desfaz só o último", mapa);
         Assert.DoesNotContain("Stored procedures", mapa);
+        Assert.Contains("Material: Atividade_Prática_Avaliativa_P1_Cadastro_Clientes_SQLServer.txt; PANET.AulaPratica4.md", mapa);
+    }
+
+    [Fact]
+    public async Task LerMaterial_PaginaOArquivoDaTrilha_ERecusaOResto()
+    {
+        Directory.CreateDirectory(Arquivo("material"));
+        var linhas = string.Concat(Enumerable.Range(1, 3000).Select(i => $"linha {i:D4}\n")); // 33 mil caracteres
+        await File.WriteAllTextAsync(Arquivo("material/Guia_Exame_DWNET_2026.2.txt"), linhas);
+        await File.WriteAllTextAsync(Arquivo("material/segredo.md"), "SEGREDO");
+
+        var primeira = await OkAsync("ler_material", new { arquivo = "Guia_Exame_DWNET_2026.2.pdf" }); // nome da trilha
+        var segunda = await OkAsync("ler_material", new { arquivo = "Guia_Exame_DWNET_2026.2.txt", pagina = 2 });
+
+        Assert.Contains("página 1 de 2. Continua na página 2.", primeira);
+        Assert.Contains("linha 0001", primeira);
+        Assert.DoesNotContain("linha 3000", primeira);
+        Assert.Contains("linha 3000", segunda);
+        Assert.DoesNotContain("Continua", segunda);
+
+        foreach (var arquivo in new[] { "segredo.md", "../ficha.md", "ficha.md", "material/Guia_Exame_DWNET_2026.2.txt", Arquivo("ficha.md") })
+        {
+            var erro = await ErroAsync("ler_material", new { arquivo });
+            Assert.Contains("não é material da trilha", erro);
+            Assert.DoesNotContain("SEGREDO", erro);
+        }
+        Assert.Contains("tem 2 página(s)", await ErroAsync("ler_material", new { arquivo = "Guia_Exame_DWNET_2026.2.txt", pagina = 3 }));
+        Assert.Contains("não encontrado", await ErroAsync("ler_material", new { arquivo = "PANET.AulaPratica1.md" })); // da trilha, mas fora da pasta
     }
 
     [Fact]
@@ -185,6 +214,7 @@ public sealed class McpTests : IAsyncLifetime
 
         Assert.Equal("Situação: fechada\nção", await File.ReadAllTextAsync(Arquivo("diarios/aula-001.md")));
         Assert.Equal("FICHA NOVA", await File.ReadAllTextAsync(Arquivo("ficha.md")));
+        Assert.Equal("FICHA ANTIGA", await File.ReadAllTextAsync(Arquivo("fichas/aula-001.md")));
         Assert.Contains("Nenhuma aula aberta", await ErroAsync("encerrar_aula", new { diario = "X", ficha = "X" }));
         Assert.Contains("# Aula 2", await OkAsync("iniciar_aula"));
     }
@@ -231,6 +261,7 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Equal("DIARIO", await File.ReadAllTextAsync(Arquivo("diarios/aula-001.md")));
         Assert.Equal("FICHA NOVA", await File.ReadAllTextAsync(Arquivo("ficha.md")));
         Assert.Single(Directory.GetFiles(Arquivo("diarios")));
+        Assert.Equal("FICHA ANTIGA", await File.ReadAllTextAsync(Arquivo("fichas/aula-001.md"))); // repetir não perde a original
         await using var verificacao = _abrir();
         Assert.NotNull((await verificacao.Aulas.SingleAsync()).EncerradaEm);
     }

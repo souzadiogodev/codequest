@@ -22,6 +22,8 @@ internal static class Textos
         foreach (var m in modulos)
         {
             sb.AppendLine($"## {m.Nome}{(m.EmFoco ? " (em foco)" : "")}: domina {m.Domina}, parcial {m.Parcial}, não pegou {m.NaoPegou}");
+            if (MaterialDeAula.DoModulo(m.Nome) is { Count: > 0 } material)
+                sb.AppendLine($"Material: {string.Join("; ", material)}");
             foreach (var t in m.Topicos)
             {
                 sb.Append($"- {t.Nome} (prioridade {t.Prioridade}");
@@ -49,10 +51,20 @@ internal static class Textos
 
         sb.AppendLine().AppendLine("## Trilha").AppendLine(Proximo(hoje));
 
+        sb.AppendLine().AppendLine("## Material de aula por módulo (ler com `ler_material`)");
+        foreach (var (modulo, arquivos) in MaterialDeAula.PorModulo)
+            sb.AppendLine($"- {modulo}: {string.Join("; ", arquivos)}");
+
         Secao(sb, "Roteiro do professor (professor.md)", professor);
         Secao(sb, "Ficha do aluno (ficha.md)", ficha);
         Secao(sb, diario is null ? "Último diário" : $"Último diário (aula {diario.Numero})", diario?.Texto ?? "Nenhum: é a primeira aula.");
         return sb.ToString();
+    }
+
+    public static string PaginaDeMaterial(string arquivo, int pagina, IReadOnlyList<string> paginas)
+    {
+        var continua = pagina < paginas.Count ? $" Continua na página {pagina + 1}." : string.Empty;
+        return $"{arquivo}, página {pagina} de {paginas.Count}.{continua}\n\n{paginas[pagina - 1]}";
     }
 
     public static string Proximo(EstudoDoDia hoje)

@@ -43,6 +43,23 @@ public sealed class FerramentasDeEstudo(
         return Textos.Inicio(abertura, await mapa.OQueEstudarHojeAsync(ct), professor, ficha, diario);
     }, ct);
 
+    [McpServerTool(Name = "ler_material", Title = "Ler material", ReadOnly = true, OpenWorld = false)]
+    [Description("Lê um arquivo de aula dos professores do aluno, em páginas de cerca de 20 mil caracteres. " +
+        "Use antes de ensinar um tópico de módulo que tem material, para seguir o que ele viu em aula, e para pegar questões do guia de exame. " +
+        "Os nomes aparecem em iniciar_aula e ver_mapa. Só para a conversa: não publique nem copie o conteúdo para outro lugar.")]
+    public Task<string> LerMaterial(
+        [Description("Nome exato do arquivo, como aparece em iniciar_aula. Sem pasta.")] string arquivo,
+        [Description("Página, a partir de 1. A resposta diz quantas existem.")] int pagina = 1,
+        CancellationToken ct = default) => executor.ExecutarAsync(() =>
+    {
+        var nome = MaterialDeAula.Achar(Obrigatorio(arquivo, "arquivo")) ?? throw new McpException(
+            $"\"{arquivo}\" não é material da trilha. Disponíveis: {string.Join("; ", MaterialDeAula.PorModulo.SelectMany(m => m.Arquivos).Distinct())}.");
+        var paginas = Paginador.Dividir(pasta.LerMaterial(nome));
+        if (pagina < 1 || pagina > paginas.Count)
+            throw new McpException($"{nome} tem {paginas.Count} página(s); a {pagina} não existe.");
+        return Task.FromResult(Textos.PaginaDeMaterial(nome, pagina, paginas));
+    }, ct);
+
     [McpServerTool(Name = "registrar_conceito", Title = "Registrar conceito", Destructive = false, OpenWorld = false)]
     [Description("Grava o que o aluno MOSTROU saber de um conceito e agenda a revisão. " +
         "Use logo que cada conceito termina, na aula ou na revisão, sem deixar para o fim. " +
@@ -92,7 +109,7 @@ public sealed class FerramentasDeEstudo(
     }, ct);
 
     [McpServerTool(Name = "encerrar_aula", Title = "Encerrar aula", OpenWorld = false)]
-    [Description("Grava o diário da aula, substitui a ficha do aluno e fecha a aula. " +
+    [Description("Grava o diário da aula, substitui a ficha do aluno (a anterior fica guardada em fichas/) e fecha a aula. " +
         "Use quando ele se despedir ou disser \"fecha por hoje\", depois de registrar todos os conceitos. " +
         "Também serve para fechar uma aula anterior que ficou aberta.")]
     public Task<string> EncerrarAula(
