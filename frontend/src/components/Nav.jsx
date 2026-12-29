@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import {
   IconDashboard,
+  IconMap,
   IconTree,
   IconTarget,
   IconCode,
@@ -15,6 +16,7 @@ import {
 
 const ITENS = [
   { to: "/", end: true, label: "Painel", Icon: IconDashboard },
+  { to: "/mapa", label: "Mapa", Icon: IconMap },
   { to: "/arvore", label: "Árvore", Icon: IconTree },
   { to: "/missoes", label: "Missões", Icon: IconTarget },
   { to: "/exercicio", label: "Exercício", Icon: IconCode },

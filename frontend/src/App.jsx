@@ -5,6 +5,7 @@ import Layout from "./components/Nav.jsx";
 import Login from "./pages/Login.jsx";
 import Registrar from "./pages/Registrar.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Mapa from "./pages/Mapa.jsx";
 import Missoes from "./pages/Missoes.jsx";
 import Loja from "./pages/Loja.jsx";
 import Exercicio from "./pages/Exercicio.jsx";
@@ -37,6 +38,14 @@ export default function App() {
             element={
               <Protegida>
                 <Dashboard />
+              </Protegida>
+            }
+          />
+          <Route
+            path="/mapa"
+            element={
+              <Protegida>
+                <Mapa />
               </Protegida>
             }
           />

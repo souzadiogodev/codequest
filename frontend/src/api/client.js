@@ -136,6 +136,9 @@ export const api = {
   // Árvore de habilidades (RF06)
   arvore: () => request("/api/arvore"),
 
+  // Mapa do conhecimento (só leitura; quem registra é o Claude pelo MCP)
+  mapa: () => request("/api/mapa"),
+
   // Mentor / dúvidas (RF22–RF23)
   duvidas: () => request("/api/duvidas"),
   perguntarMentor: (topicoId, pergunta) =>

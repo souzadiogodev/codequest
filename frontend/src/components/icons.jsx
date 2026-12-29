@@ -28,6 +28,13 @@ export const IconDashboard = (p) => (
   </Icon>
 );
 
+export const IconMap = (p) => (
+  <Icon {...p}>
+    <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+    <path d="M9 4v13.5M15 6.5V20" />
+  </Icon>
+);
+
 export const IconTree = (p) => (
   <Icon {...p}>
     <circle cx="6" cy="6" r="2.5" />

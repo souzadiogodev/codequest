@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      # Porta no host configurável no .env, para conviver com outros projetos.
+      - "127.0.0.1:${PORTA_BANCO:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -35,7 +36,7 @@ services:
       # Origem do front containerizado (porta 3000 no host), para o CORS aceitar o navegador.
       Cors__OrigemFront: "http://localhost:3000"
     ports:
-      - "8080:8080"
+      - "${PORTA_API:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -45,7 +46,7 @@ services:
       context: ./frontend
       args:
         # URL da API do ponto de vista do NAVEGADOR (host), não da rede interna do compose.
-        VITE_API_URL: "http://localhost:8080"
+        VITE_API_URL: "http://localhost:${PORTA_API:-8080}"
     container_name: codequest-frontend
     ports:
       # 3000 no host para não conflitar com o Vite dev server (5173).
