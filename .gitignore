@@ -1,5 +1,6 @@
 # Markdown / documentação
 *.md
+!/README.md
 
 # Lixo do Windows (Zone.Identifier / alternate data streams)
 *Zone.Identifier*
