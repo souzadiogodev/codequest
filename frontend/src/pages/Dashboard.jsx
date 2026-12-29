@@ -75,7 +75,7 @@ export default function Dashboard() {
         </p>
       )}
 
-      <div className="grid grid-2">
+      <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="card">
           <div className="section-title" style={{ marginTop: 0 }}>
             <IconActivity size={16} /> Atividade (30 dias)

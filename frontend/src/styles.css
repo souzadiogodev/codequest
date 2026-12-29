@@ -1111,3 +1111,23 @@ textarea.campo {
 .mapa-conceito .muted {
   color: var(--text-secondary);
 }
+
+/* ============================== Radar de habilidades ============================== */
+.radar-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px var(--space-4);
+  width: 100%;
+  margin-top: var(--space-3);
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.radar-lista li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 6px;
+}
+.radar-lista strong {
+  color: var(--text-primary);
+}

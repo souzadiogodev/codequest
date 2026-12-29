@@ -1,8 +1,9 @@
 // Radar de habilidades por módulo (RF08): um eixo por módulo, um único sujeito (o jogador) —
-// uma cor sólida, sem legenda. Rótulos e anéis usam tokens de texto/borda, nunca a cor da série.
+// uma cor sólida. Rótulos e anéis usam tokens de texto/borda, nunca a cor da série.
+// O eixo leva só o número; o nome fica na lista, porque nomes longos se sobrepõem em volta do gráfico.
 const TAMANHO = 220;
 const CENTRO = TAMANHO / 2;
-const RAIO = TAMANHO / 2 - 36;
+const RAIO = TAMANHO / 2 - 24;
 const ANEIS = [25, 50, 75, 100];
 
 export default function RadarChart({ eixos }) {
@@ -20,49 +21,60 @@ export default function RadarChart({ eixos }) {
   const pathSerie = pontosSerie.map((p) => p.join(",")).join(" ");
 
   return (
-    <svg
-      viewBox={`0 0 ${TAMANHO} ${TAMANHO}`}
-      width={TAMANHO}
-      height={TAMANHO}
-      role="img"
-      aria-label="Radar de habilidades por módulo"
-    >
-      {ANEIS.map((nivel) => (
-        <polygon
-          key={nivel}
-          points={eixos.map((_, i) => ponto(i, nivel).join(",")).join(" ")}
-          fill="none"
-          stroke="var(--border)"
-          strokeWidth={1}
-        />
-      ))}
+    <>
+      <svg
+        viewBox={`0 0 ${TAMANHO} ${TAMANHO}`}
+        width={TAMANHO}
+        height={TAMANHO}
+        role="img"
+        aria-label="Radar de habilidades por módulo"
+      >
+        {ANEIS.map((nivel) => (
+          <polygon
+            key={nivel}
+            points={eixos.map((_, i) => ponto(i, nivel).join(",")).join(" ")}
+            fill="none"
+            stroke="var(--border)"
+            strokeWidth={1}
+          />
+        ))}
 
-      {eixos.map((_, i) => {
-        const [x, y] = ponto(i, 100);
-        return <line key={i} x1={CENTRO} y1={CENTRO} x2={x} y2={y} stroke="var(--border)" strokeWidth={1} />;
-      })}
+        {eixos.map((_, i) => {
+          const [x, y] = ponto(i, 100);
+          return <line key={i} x1={CENTRO} y1={CENTRO} x2={x} y2={y} stroke="var(--border)" strokeWidth={1} />;
+        })}
 
-      <polygon points={pathSerie} fill="color-mix(in srgb, var(--info) 30%, transparent)" stroke="var(--info)" strokeWidth={2} />
-      {pontosSerie.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={3} fill="var(--info)" />
-      ))}
+        <polygon points={pathSerie} fill="color-mix(in srgb, var(--info) 30%, transparent)" stroke="var(--info)" strokeWidth={2} />
+        {pontosSerie.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={3} fill="var(--info)" />
+        ))}
 
-      {eixos.map((e, i) => {
-        const [x, y] = ponto(i, 118);
-        return (
-          <text
-            key={e.modulo}
-            x={x}
-            y={y}
-            fontSize={10}
-            fill="var(--text-secondary)"
-            textAnchor="middle"
-            dominantBaseline="middle"
-          >
-            {e.modulo}
-          </text>
-        );
-      })}
-    </svg>
+        {eixos.map((e, i) => {
+          const [x, y] = ponto(i, 113);
+          return (
+            <text
+              key={e.modulo}
+              x={x}
+              y={y}
+              fontSize={10}
+              fill="var(--text-secondary)"
+              textAnchor="middle"
+              dominantBaseline="middle"
+            >
+              {i + 1}
+            </text>
+          );
+        })}
+      </svg>
+      <ol className="radar-lista">
+        {eixos.map((e, i) => (
+          <li key={e.modulo}>
+            <span className="mono">{i + 1}</span>
+            <span>{e.modulo}</span>
+            <strong>{e.nivelMedio}</strong>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
