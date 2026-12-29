@@ -222,9 +222,9 @@ public sealed class MapaService : IMapaService
     public async Task<Resultado<Topico>> AcrescentarTopicoAsync(string modulo, string nome,
         int prioridade = PrioridadePadrao, CancellationToken ct = default)
     {
-        var alvo = await AcharModuloAsync(modulo, ct);
-        if (alvo is null)
-            return Resultado.Falha<Topico>($"Módulo \"{modulo}\" não encontrado.");
+        var achado = await AcharModuloAsync(modulo, ct);
+        if (achado.Valor is not { } alvo)
+            return Resultado.Falha<Topico>(achado.Erro!);
 
         // Mesma regra de criação da tela. Instanciado aqui para o MCP só precisar registrar o IMapaService.
         return await new TopicoService(_db).CriarAsync(alvo.Id, new DadosTopico(nome, prioridade), ct);
@@ -235,9 +235,9 @@ public sealed class MapaService : IMapaService
         Modulo? alvo = null;
         if (modulo is not null)
         {
-            alvo = await AcharModuloAsync(modulo, ct);
-            if (alvo is null)
-                return Resultado.Falha($"Módulo \"{modulo}\" não encontrado.");
+            var achado = await AcharModuloAsync(modulo, ct);
+            if (!achado.Sucesso) return achado;
+            alvo = achado.Valor;
         }
 
         foreach (var atual in await _db.Modulos.Where(m => m.EmFoco).ToListAsync(ct))
@@ -281,8 +281,13 @@ public sealed class MapaService : IMapaService
     private Task<Aula?> AulaAbertaAsync(int playerId, CancellationToken ct) =>
         _db.Aulas.FirstOrDefaultAsync(a => a.PlayerId == playerId && a.EncerradaEm == null, ct);
 
-    private async Task<Modulo?> AcharModuloAsync(string nome, CancellationToken ct) =>
-        (await _db.Modulos.Where(m => !m.Arquivado).ToListAsync(ct)).FirstOrDefault(m => MesmoNome(m.Nome, nome));
+    private async Task<Resultado<Modulo>> AcharModuloAsync(string nome, CancellationToken ct)
+    {
+        var modulos = await _db.Modulos.Where(m => !m.Arquivado).OrderBy(m => m.Ordem).ToListAsync(ct);
+        return modulos.FirstOrDefault(m => MesmoNome(m.Nome, nome)) is { } modulo
+            ? Resultado.Ok(modulo)
+            : Resultado.Falha<Modulo>($"Módulo \"{nome}\" não encontrado. Módulos: {string.Join("; ", modulos.Select(m => m.Nome))}.");
+    }
 
     private static Resultado<Topico> AcharTopico(IReadOnlyList<Topico> topicos, string nome)
     {
@@ -292,10 +297,18 @@ public sealed class MapaService : IMapaService
         return achados.Count switch
         {
             1 => Resultado.Ok(achados[0]),
-            0 => Resultado.Falha<Topico>($"Tópico \"{nome}\" não encontrado."),
+            0 => Resultado.Falha<Topico>(NaoEncontrado(topicos, nome)),
             _ => Resultado.Falha<Topico>(
                 $"Há mais de um tópico \"{nome}\". Use um destes: {string.Join("; ", achados.Select(NomeCompleto))}."),
         };
+    }
+
+    private static string NaoEncontrado(IReadOnlyList<Topico> topicos, string nome)
+    {
+        var parecidos = NomesParecidos.Buscar(nome, topicos.Select(t => t.Nome));
+        return $"Tópico \"{nome}\" não encontrado. " + (parecidos.Count == 0
+            ? "Veja os nomes no mapa."
+            : $"Parecidos: {string.Join("; ", parecidos)}.");
     }
 
     private static string NomeCompleto(Topico t) => $"{t.Modulo.Nome} / {t.Nome}";

@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CodeQuest\CodeQuest.csproj" />
+    <ProjectReference Include="..\CodeQuest.Mcp\CodeQuest.Mcp.csproj" />
   </ItemGroup>
 
 </Project>
