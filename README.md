@@ -39,7 +39,7 @@ Imagens com dados fictícios.
 ## Arquitetura
 
 ```mermaid
-flowchart LR
+flowchart TB
     Navegador["Site (React)"] -->|REST + JWT| API["API (ASP.NET Core)"]
     Claude["Claude"] -->|MCP via stdio| MCP["Servidor MCP (.NET)"]
     API --> Regras["Serviços e regras de negócio"]
@@ -49,6 +49,33 @@ flowchart LR
 ```
 
 A API e o servidor MCP são duas entradas para os mesmos serviços: a regra existe em um lugar só.
+
+## Como a IA foi organizada
+
+```mermaid
+flowchart LR
+    A["iniciar_aula"] --> B["ler_material"] --> C["registrar_conceito"] --> D["encerrar_aula"]
+```
+
+- **Memória fora do chat**: o mapa fica no banco; a ficha do aluno e o diário de cada aula, em arquivos.
+  Uma conversa nova continua de onde a anterior parou.
+- **A IA relata, a regra decide**: o modelo informa como o aluno foi (não pegou, com ajuda, sozinho).
+  Quem define se ele domina o conceito e quando revisar é código em C#, com teste.
+- **Ferramentas com papel claro**: são 6, e a descrição de cada uma diz ao modelo quando usá-la.
+- **Falha segura**: se a gravação do diário ou da ficha falhar, o fechamento da aula é desfeito nos
+  arquivos e no banco.
+
+## Como o projeto foi feito
+
+- **Em fases**: trilha, mapa do conhecimento, servidor MCP e tela do mapa, cada uma testada antes de
+  entrar.
+- **Mais de 300 testes** automatizados, entre unitários, integração e front-end.
+- **Entrega**: uma branch por assunto; a `main` só recebe o que já passou no CI da `dev`.
+- **Problemas resolvidos no caminho**:
+  - o dia virava às 21h no Brasil, por causa do UTC, e isso afetava streak, missões e painel;
+  - o diário podia se perder se o banco falhasse bem na hora de fechar a aula.
+
+Desenvolvido com apoio do Claude Code: defini o escopo, as fases e os limites, e aprovei cada entrega.
 
 ## Funcionalidades
 
