@@ -75,15 +75,15 @@ public sealed class ExercicioService : IExercicioService
 
     public async Task<IReadOnlyList<Topico>> ListarTopicosDisponiveisAsync(CancellationToken ct = default) =>
         await _db.Topicos.Include(t => t.Modulo)
-            .Where(t => !t.Arquivado && t.Modulo.Status != StatusModulo.Bloqueado)
-            .OrderBy(t => t.Modulo.Ordem).ThenBy(t => t.Nome)
+            .Where(t => !t.Arquivado && !t.Modulo.Arquivado && t.Modulo.Status != StatusModulo.Bloqueado)
+            .OrderBy(t => t.Modulo.Ordem).ThenBy(t => t.Ordem).ThenBy(t => t.Id)
             .ToListAsync(ct);
 
     public async Task<Resultado<Exercicio>> GerarAsync(int topicoId, Dificuldade dificuldade,
         FormatoExercicio formato, CancellationToken ct = default)
     {
         var topico = await _db.Topicos.Include(t => t.Modulo)
-            .FirstOrDefaultAsync(t => t.Id == topicoId && !t.Arquivado, ct);
+            .FirstOrDefaultAsync(t => t.Id == topicoId && !t.Arquivado && !t.Modulo.Arquivado, ct);
         if (topico is null)
             return Resultado.Falha<Exercicio>("Tópico não encontrado ou arquivado.");
         if (topico.Modulo.Status == StatusModulo.Bloqueado)

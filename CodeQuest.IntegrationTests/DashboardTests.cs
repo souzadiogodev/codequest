@@ -1,3 +1,4 @@
+using CodeQuest.Common;
 using CodeQuest.Dtos;
 using CodeQuest.IntegrationTests.Suporte;
 using CodeQuest.Services.Regras;
@@ -22,7 +23,7 @@ public class DashboardTests
 
         var atividade = await cliente.ObterJsonAsync<List<AtividadeDoDiaDto>>("/api/dashboard/atividade");
 
-        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoje = FusoHorario.DiaDe(DateTime.UtcNow);
         Assert.NotNull(atividade);
         Assert.Contains(atividade!, a => a.Data == hoje && a.Quantidade >= 1);
     }
@@ -37,7 +38,7 @@ public class DashboardTests
     {
         var (clienteA, _) = await _factory.RegistrarELogarAsync();
         var (clienteB, _) = await _factory.RegistrarELogarAsync();
-        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoje = FusoHorario.DiaDe(DateTime.UtcNow);
 
         var antes = await clienteB.ObterJsonAsync<List<AtividadeDoDiaDto>>("/api/dashboard/atividade");
         var quantidadeAntes = antes!.First(a => a.Data == hoje).Quantidade;

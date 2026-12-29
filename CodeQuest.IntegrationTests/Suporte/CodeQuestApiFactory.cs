@@ -4,9 +4,11 @@ using CodeQuest.Services.Ai;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -93,5 +95,20 @@ public sealed class CodeQuestApiFactory : WebApplicationFactory<Program>, IAsync
     {
         var scope = Services.CreateScope();
         return scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    }
+
+    /// <summary>
+    /// Contextos de um banco próprio e ainda vazio no mesmo contêiner. Para testar o seeder, que
+    /// arquiva tudo que não é da trilha e atrapalharia os outros testes no banco compartilhado.
+    /// </summary>
+    public Func<AppDbContext> CriarBancoIsolado()
+    {
+        var conexao = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString())
+        {
+            Database = $"isolado_{Guid.NewGuid():N}",
+            Pooling = false,
+        }.ConnectionString;
+        var opcoes = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(conexao).Options;
+        return () => new AppDbContext(opcoes);
     }
 }

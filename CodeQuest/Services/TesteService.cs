@@ -42,7 +42,7 @@ public sealed class TesteService : ITesteService
     public async Task<Resultado<Teste>> IniciarAsync(int topicoId, Dificuldade dificuldade, CancellationToken ct = default)
     {
         var topico = await _db.Topicos.Include(t => t.Modulo)
-            .FirstOrDefaultAsync(t => t.Id == topicoId && !t.Arquivado, ct);
+            .FirstOrDefaultAsync(t => t.Id == topicoId && !t.Arquivado && !t.Modulo.Arquivado, ct);
         if (topico is null)
             return Resultado.Falha<Teste>("Tópico não encontrado ou arquivado.");
 

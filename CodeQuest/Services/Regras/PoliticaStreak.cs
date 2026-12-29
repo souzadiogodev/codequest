@@ -26,8 +26,9 @@ public sealed class PoliticaStreak : IPoliticaStreak
 
         var ultimo = ultimoDiaAtivo.Value;
 
-        // Já pontuou hoje: nada muda.
-        if (ultimo == hoje)
+        // Já pontuou hoje: nada muda. O último dia pode estar À FRENTE de hoje: antes o dia era
+        // gravado em UTC, então atividade depois das 21h no Brasil ficou com a data de amanhã.
+        if (ultimo >= hoje)
             return new ResultadoStreak(streakAtual, ContabilizouDia: false, ConsumiuPocao: false);
 
         var diasDeDiferenca = hoje.DayNumber - ultimo.DayNumber;

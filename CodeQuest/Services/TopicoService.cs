@@ -31,7 +31,8 @@ public sealed class TopicoService : ITopicoService
     public TopicoService(AppDbContext db) => _db = db;
 
     public async Task<IReadOnlyList<Topico>> ListarAsync(int moduloId, CancellationToken ct = default) =>
-        await _db.Topicos.Where(t => t.ModuloId == moduloId).OrderBy(t => t.Nome).ToListAsync(ct);
+        await _db.Topicos.Where(t => t.ModuloId == moduloId)
+            .OrderBy(t => t.Ordem).ThenBy(t => t.Id).ToListAsync(ct);
 
     public async Task<Resultado<Topico>> CriarAsync(int moduloId, DadosTopico dados, CancellationToken ct = default)
     {
@@ -42,7 +43,16 @@ public sealed class TopicoService : ITopicoService
         if (modulo is null)
             return Resultado.Falha<Topico>("Módulo não encontrado.");
 
-        var topico = new Topico { ModuloId = modulo.Id, Nome = dados.Nome.Trim(), Prioridade = dados.Prioridade };
+        // Entra no fim do módulo e fora do currículo, para o seeder não arquivar no próximo boot.
+        var ultimaOrdem = await _db.Topicos.Where(t => t.ModuloId == modulo.Id).MaxAsync(t => (int?)t.Ordem, ct) ?? 0;
+        var topico = new Topico
+        {
+            ModuloId = modulo.Id,
+            Nome = dados.Nome.Trim(),
+            Prioridade = dados.Prioridade,
+            DoCurriculo = false,
+            Ordem = ultimaOrdem + 1,
+        };
         _db.Topicos.Add(topico);
         await _db.SaveChangesAsync(ct);
         return Resultado.Ok(topico);
@@ -70,6 +80,7 @@ public sealed class TopicoService : ITopicoService
             return Resultado.Falha<Topico>("Tópico não encontrado.");
 
         topico.Arquivado = arquivado;
+        topico.ArquivadoPeloSeeder = false; // daqui em diante vale a escolha do usuário
         await _db.SaveChangesAsync(ct);
         return Resultado.Ok(topico);
     }

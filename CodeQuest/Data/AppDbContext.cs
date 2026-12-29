@@ -92,6 +92,7 @@ public class AppDbContext : DbContext
         // ---- Regras de valor ----
         model.Entity<ItemLoja>().Property(i => i.Ativo).HasDefaultValue(true);
         model.Entity<Topico>().Property(t => t.Prioridade).HasDefaultValue(2);
+        model.Entity<Topico>().Property(t => t.DoCurriculo).HasDefaultValue(true);
 
         // ---- Enums como TEXT (legível no banco, imune a reordenação) ----
         ConverterEnumsParaTexto(model);

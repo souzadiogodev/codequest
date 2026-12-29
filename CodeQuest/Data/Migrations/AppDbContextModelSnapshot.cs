@@ -226,6 +226,12 @@ namespace CodeQuest.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Arquivado")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EmFoco")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasColumnType("text");
@@ -533,6 +539,17 @@ namespace CodeQuest.Data.Migrations
                     b.Property<bool>("Arquivado")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("ArquivadoPeloSeeder")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("DoCurriculo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("EstudadoEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("ModuloId")
                         .HasColumnType("integer");
 
@@ -542,6 +559,9 @@ namespace CodeQuest.Data.Migrations
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Prioridade")
                         .ValueGeneratedOnAdd()

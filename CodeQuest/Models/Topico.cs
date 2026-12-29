@@ -18,6 +18,19 @@ public class Topico
 
     public bool Arquivado { get; set; }
 
+    /// <summary>Se quem arquivou foi o seeder, porque o tópico saiu da trilha. Só esses ele reativa
+    /// quando o tópico volta; o que o usuário arquivou à mão continua arquivado.</summary>
+    public bool ArquivadoPeloSeeder { get; set; }
+
+    /// <summary>Se veio da trilha. Tópico criado pelo usuário é <c>false</c> e o seeder não mexe nele.</summary>
+    public bool DoCurriculo { get; set; } = true;
+
+    /// <summary>Posição de estudo dentro do módulo.</summary>
+    public int Ordem { get; set; }
+
+    /// <summary>Quando o tópico foi concluído no estudo, null enquanto não foi.</summary>
+    public DateTime? EstudadoEm { get; set; }
+
     // Navegação
     public ICollection<Exercicio> Exercicios { get; set; } = new List<Exercicio>();
     public ICollection<Teste> Testes { get; set; } = new List<Teste>();

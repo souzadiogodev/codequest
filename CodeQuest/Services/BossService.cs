@@ -43,7 +43,7 @@ public sealed class BossService : IBossService
     public async Task<Resultado<Teste>> IniciarAsync(int moduloId, CancellationToken ct = default)
     {
         var modulo = await _db.Modulos.Include(m => m.Topicos)
-            .FirstOrDefaultAsync(m => m.Id == moduloId, ct);
+            .FirstOrDefaultAsync(m => m.Id == moduloId && !m.Arquivado, ct);
         if (modulo is null)
             return Resultado.Falha<Teste>("Módulo não encontrado.");
         if (modulo.Status == StatusModulo.Bloqueado)
@@ -111,7 +111,7 @@ public sealed class BossService : IBossService
             // RF06 — libera módulos cujos pré-requisitos estão TODOS concluídos agora.
             var candidatos = await _db.Modulos
                 .Include(m => m.PreRequisitos)
-                .Where(m => m.Status == StatusModulo.Bloqueado)
+                .Where(m => m.Status == StatusModulo.Bloqueado && !m.Arquivado)
                 .ToListAsync(ct);
             foreach (var candidato in candidatos)
             {

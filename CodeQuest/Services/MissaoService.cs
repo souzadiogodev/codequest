@@ -199,7 +199,8 @@ public sealed class MissaoService : IMissaoService
 
         var revisoesDevidas = await _db.Revisoes
             .Include(r => r.Tentativa).ThenInclude(t => t.Exercicio).ThenInclude(e => e.Topico)
-            .Where(r => !r.Concluida && r.AgendadaPara <= hoje)
+            .Where(r => !r.Concluida && r.AgendadaPara <= hoje
+                && !r.Tentativa.Exercicio.Topico.Modulo.Arquivado)
             .Take(MetaMissoesAutomaticas)
             .ToListAsync(ct);
 
@@ -214,9 +215,11 @@ public sealed class MissaoService : IMissaoService
         {
             var idsJaEscolhidos = geradas.Select(m => m.TopicoId!.Value).ToList();
             var topicosFracos = await _db.Topicos
-                .Where(t => !t.Arquivado && t.Modulo.Status != StatusModulo.Bloqueado
+                .Where(t => !t.Arquivado && !t.Modulo.Arquivado && t.Modulo.Status != StatusModulo.Bloqueado
                     && !idsJaEscolhidos.Contains(t.Id))
                 .OrderBy(t => t.NivelEstimado)
+                // Desempate pela trilha: no começo tudo está em nível 0 e liberado.
+                .ThenBy(t => t.Prioridade).ThenBy(t => t.Modulo.Ordem).ThenBy(t => t.Ordem).ThenBy(t => t.Id)
                 .Take(MetaMissoesAutomaticas - geradas.Count)
                 .ToListAsync(ct);
 

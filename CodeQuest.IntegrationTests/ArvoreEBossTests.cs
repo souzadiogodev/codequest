@@ -53,7 +53,7 @@ public class ArvoreEBossTests
 
         Assert.NotNull(modulos);
         Assert.True(modulos!.Count >= 10);
-        Assert.Contains(modulos, m => m.Nome == "Fundamentos C#" && m.Ordem == 1);
+        Assert.Contains(modulos, m => m.Nome == "Revisão dos fundamentos" && m.Ordem == 0);
     }
 
     [Fact]

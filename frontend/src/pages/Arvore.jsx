@@ -36,8 +36,8 @@ function progressoAteBoss(modulo) {
   return Math.min(100, Math.round((maisFraco / NIVEL_MINIMO_BOSS) * 100));
 }
 
-// Árvore de habilidades (RF06): módulos bloqueados/liberados conforme pré-requisitos, com
-// boss fight (RF12/RN08) para concluir um módulo liberado e desbloquear os dependentes.
+// Árvore de habilidades (RF06): módulos da trilha em ordem sugerida, todos abertos, com
+// boss fight (RF12/RN08) para concluir um módulo.
 export default function Arvore() {
   const [modulos, setModulos] = useState(null);
   const [erro, setErro] = useState(null);
@@ -73,7 +73,7 @@ export default function Arvore() {
     <div className="page">
       <div className="page-header">
         <h1>Árvore de habilidades</h1>
-        <p>Cada módulo libera o próximo depois que o boss cair.</p>
+        <p>Todos os módulos estão abertos, na ordem sugerida de estudo. Vença o boss para concluir um módulo.</p>
       </div>
       {erro && <p className="erro">{erro}</p>}
       {!modulos ? (

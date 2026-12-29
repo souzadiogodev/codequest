@@ -84,7 +84,8 @@ public sealed class GameService : IGameService
             player.StreakDias, player.UltimoDiaAtivo, _relogio.Hoje, player.PocaoStreakAtiva);
 
         player.StreakDias = streak.NovoStreak;
-        player.UltimoDiaAtivo = _relogio.Hoje;
+        if (streak.ContabilizouDia)
+            player.UltimoDiaAtivo = _relogio.Hoje;
         if (streak.ConsumiuPocao)
             player.PocaoStreakAtiva = false;
 

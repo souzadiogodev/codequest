@@ -22,5 +22,6 @@ public static class MapeamentosArvoreDto
     public static ModuloDto ParaDto(this Modulo m) =>
         new(m.Id, m.Nome, m.Ordem, m.Status, m.NotaBoss,
             m.PreRequisitos.Select(p => p.RequerModuloId).ToList(),
-            m.Topicos.Where(t => !t.Arquivado).OrderBy(t => t.Nome).Select(t => t.ParaResumoDto()).ToList());
+            m.Topicos.Where(t => !t.Arquivado).OrderBy(t => t.Ordem).ThenBy(t => t.Id)
+                .Select(t => t.ParaResumoDto()).ToList());
 }

@@ -39,33 +39,32 @@ public sealed class DashboardService : IDashboardService
         var playerId = await _usuario.ObterPlayerIdAsync(ct);
         var hoje = _relogio.Hoje;
         var desde = hoje.AddDays(-(dias - 1));
-        // Postgres timestamptz só aceita DateTime com Kind=Utc (mesmo cuidado de RelogioSistema).
-        var desdeDateTime = DateTime.SpecifyKind(desde.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+        var desdeDateTime = FusoHorario.InicioDoDiaUtc(desde);
 
         // Cada fonte de atividade é player-scoped só onde o schema permite (Missao/SessaoFoco têm
         // PlayerId; Exercicio/Teste/Tópico são globais nesta fase — ver [[codequest-auth]]).
         var missoesConcluidas = await _db.Missoes
             .Where(m => m.PlayerId == playerId && m.ConcluidaEm != null && m.ConcluidaEm >= desdeDateTime)
-            .Select(m => DateOnly.FromDateTime(m.ConcluidaEm!.Value))
+            .Select(m => m.ConcluidaEm!.Value)
             .ToListAsync(ct);
 
         var focosCompletos = await _db.SessoesFoco
             .Where(f => f.PlayerId == playerId && f.MinutosReais >= f.MinutosPlanejados && f.Data >= desdeDateTime)
-            .Select(f => DateOnly.FromDateTime(f.Data))
+            .Select(f => f.Data)
             .ToListAsync(ct);
 
         var tentativas = await _db.Tentativas
             .Where(t => t.Data >= desdeDateTime)
-            .Select(t => DateOnly.FromDateTime(t.Data))
+            .Select(t => t.Data)
             .ToListAsync(ct);
 
         var testesCorrigidos = await _db.Testes
             .Where(t => t.Nota != null && t.Data >= desdeDateTime)
-            .Select(t => DateOnly.FromDateTime(t.Data))
+            .Select(t => t.Data)
             .ToListAsync(ct);
 
         var contagemPorDia = missoesConcluidas.Concat(focosCompletos).Concat(tentativas).Concat(testesCorrigidos)
-            .GroupBy(d => d)
+            .GroupBy(FusoHorario.DiaDe) // em memória: o mesmo dia que o streak enxerga
             .ToDictionary(g => g.Key, g => g.Count());
 
         return Enumerable.Range(0, dias)
@@ -77,7 +76,7 @@ public sealed class DashboardService : IDashboardService
     public async Task<IReadOnlyList<NivelPorModulo>> ObterRadarAsync(CancellationToken ct = default)
     {
         var medias = await _db.Modulos
-            .Where(m => m.Status != StatusModulo.Bloqueado)
+            .Where(m => !m.Arquivado && m.Status != StatusModulo.Bloqueado)
             .OrderBy(m => m.Ordem)
             .Select(m => new
             {

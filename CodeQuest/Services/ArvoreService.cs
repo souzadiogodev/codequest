@@ -19,6 +19,7 @@ public sealed class ArvoreService : IArvoreService
 
     public async Task<IReadOnlyList<Modulo>> ListarAsync(CancellationToken ct = default) =>
         await _db.Modulos
+            .Where(m => !m.Arquivado)
             .Include(m => m.Topicos)
             .Include(m => m.PreRequisitos)
             .OrderBy(m => m.Ordem)
